@@ -1,0 +1,80 @@
+Task 1: TurtleBot simulation:
+
+1)1. Open 2 terminals and execute the following command:
+$ ros2 run turtlesim turtlesim_node
+$ ros2 run turtlesim turtle_teleop_key
+
+2)Try out the tele-operation and investigate the topics and nodes with suitable ROS commands
+
+In this instance, nodes are "/teleop_turtle" and "/turtlesim", quite logically. I used command "ros2 node list".
+
+Using command "ros2 topic list", we can see that there are following topics: 
+"
+/parameter_events
+/rosout
+/turtle1/cmd_vel
+/turtle1/color_sensor
+/turtle1/pose
+"
+From these topics using rqt_graph, we can see that topic /turtle1/cmd_vel is used by teleop to send velocity commands to turtlesim
+
+3)
+Using command "ros2 topic list -t", we can see that the message type used in topic cmd_vel is
+"/turtle1/cmd_vel [geometry_msgs/msg/Twist]"
+
+4)Use the ros2 topic command to move the robot in a circle and in a square path
+
+For example, with following command, turtle moves in a circle forever:
+
+ros2 topic pub --rate 1 /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 3}}"
+
+In python script "square.py", the turtle makes a square
+
+-----------------
+
+
+Task 2: TurtleBot control
+
+Installed turtlebot3 with instrutions.
+
+Before launching turtlebot gazebo, you need to source this: source /usr/share/gazebo/setup.sh
+----------------
+2.1:
+1) Launch Launch turtlebot3_world.launch or turtlebot3_house.launch from the turtlebot3_gazebo
+package
+
+We can do it with this command: ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py  (or ros2 launch turtlebot3_gazebo empty_world.launch.py)
+(and with a model with previous command: export TURTLEBOT3_MODEL=waffle)
+
+When using command ros2 topic list, we can again see topic /cmd_vel, with the same [geometry_msgs/msg/Twist] message type as previously.
+
+So in the command line, command: ros2 topic pub --rate 1 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.1, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}" makes the robot go forward
+-----------------
+2.2:
+Two different approaches: one in ros2_goto_gazeby.py and other in ros2_goto_gazeby_PD.py. 
+
+Version with PD has more sophisticated path following controller, and point and pose also have PD controller, not just proportional. Path tracking on first one just goes to point to point. 
+
+----------------
+3:
+1. Include suitable ROS info messages (with rosmsg) that indicate the status of the program.
+For example, when TurtleBot received a new goal pose or reached the goal.
+->Done
+
+2. Monitor the messages with rqt_console.
+->concole can be launched with command "ros2 run rqt_console rqt_console"
+
+3. Collect all necessary data to evaluate the performance of your controller, e.g., with rosbag
+
+->There is angle and distance error published in point and pose modes. It can be plotted with "ros2 run rqt_plot rqt_plot /controller/distance_error/data /controller/angular_error/data"
+
+->We saved some of that to a bag with command "ros2 bag record /cmd_vel /odom /controller/distance_error /controller/angular_error -o error_bag"
+
+->We see the data from rosbag for example, with plotjuggler "ros2 run plotjuggler plotjuggler"
+
+
+
+
+
+
+
